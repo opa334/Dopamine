@@ -7,10 +7,14 @@
 
 #import "DOUIManager.h"
 #import "DOEnvironmentManager.h"
+#import "DOJBDebugLog.h"
 #import "DOThemeManager.h"
 #import "DOTheme.h"
 #import "NSString+Version.h"
 #import <pthread.h>
+#import <sys/utsname.h>
+#import <sys/sysctl.h>
+#import <mach/machine.h>
 
 @implementation DOUIManager
 
@@ -334,3 +338,150 @@ NSString *DOLocalizedString(NSString *key)
 {
     return [[DOUIManager sharedInstance] localizedStringForKey:key];
 }
+
+
+#pragma mark - DOJBDebugLog (development diagnostics)
+
+static NSString *gDOPDebugLogPath;
+static NSDate *gDOPDebugSessionStart;
+
+@implementation DOJBDebugLog
+
++ (NSString *)documentsPath
+{
+    return [@(getenv("HOME")) stringByAppendingPathComponent:@"Documents"];
+}
+
++ (nullable NSString *)logFilePath
+{
+    if (!gDOPDebugLogPath) {
+        gDOPDebugLogPath = [[self documentsPath] stringByAppendingPathComponent:@"dopamine_debug.log"];
+    }
+    return gDOPDebugLogPath;
+}
+
++ (void)logLine:(NSString *)line
+{
+    if (!line) return;
+    NSString *path = [self logFilePath];
+    if (!path) return;
+
+    NSDateFormatter *df = [NSDateFormatter new];
+    df.dateFormat = @"yyyy-MM-dd HH:mm:ss.SSS";
+    NSString *stamp = [df stringFromDate:[NSDate date]];
+    NSString *full = [NSString stringWithFormat:@"[%@] %@\n", stamp, line];
+
+    NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:path];
+    if (fh) {
+        [fh seekToEndOfFile];
+        [fh writeData:[full dataUsingEncoding:NSUTF8StringEncoding]];
+        [fh closeFile];
+    } else {
+        [[full dataUsingEncoding:NSUTF8StringEncoding] writeToFile:path atomically:NO];
+    }
+#ifdef DEBUG
+    NSLog(@"[DOPDebug] %@", line);
+#endif
+}
+
++ (void)log:(NSString *)fmt, ...
+{
+    va_list args;
+    va_start(args, fmt);
+    NSString *line = [[NSString alloc] initWithFormat:fmt arguments:args];
+    va_end(args);
+    [self logLine:line];
+}
+
++ (void)startSession
+{
+    gDOPDebugSessionStart = [NSDate date];
+    NSString *path = [self logFilePath];
+    [@"" writeToFile:path atomically:NO encoding:NSUTF8StringEncoding error:nil];
+    [self logLine:@"========== DOPAMINE DEBUG SESSION START =========="];
+    [self logEnvironment];
+    [self logExploitSelection];
+}
+
++ (void)finalizeSession
+{
+    NSTimeInterval elapsed = gDOPDebugSessionStart ? [[NSDate date] timeIntervalSinceDate:gDOPDebugSessionStart] : 0;
+    [self log:[NSString stringWithFormat:@"Session finished, elapsed %.2fs", elapsed]];
+    [self logLine:@"========== DOPAMINE DEBUG SESSION END =========="];
+}
+
++ (void)logError:(NSError *)error atStage:(NSString *)stage
+{
+    [self log:@"ERROR at stage=%@ code=%ld domain=%@ description=%@",
+        stage, (long)error.code, error.domain, error.localizedDescription];
+}
+
++ (void)logEnvironment
+{
+    struct utsname u;
+    uname(&u);
+
+    NSString *kernelVersion = [NSString stringWithUTF8String:u.version];
+    NSString *release = [NSString stringWithUTF8String:u.release];
+    NSString *machine = [NSString stringWithUTF8String:u.machine];
+
+    cpu_subtype_t fam = 0;
+    size_t famSize = sizeof(fam);
+    sysctlbyname("hw.cpufamily", &fam, &famSize, NULL, 0);
+
+    NSString *osVer = NSProcessInfo.processInfo.operatingSystemVersionString;
+    NSString *build = nil;
+    char b[64] = {0}; size_t bl = sizeof(b) - 1;
+    if (sysctlbyname("kern.osversion", b, &bl, NULL, 0) == 0) {
+        build = [NSString stringWithUTF8String:b];
+    }
+
+    [self logLine:@"-- ENVIRONMENT --"];
+    [self log:@"model=%@ cpuFamily=0x%x build=%@ os=%@", machine, (unsigned)fam, build ?: @"?", osVer];
+    [self log:@"kernel.release=%@ kernel.version=%@", release, kernelVersion];
+
+    NSString *xnu = @"?";
+    NSRange r = [kernelVersion rangeOfString:@"xnu-"];
+    if (r.location != NSNotFound) {
+        NSString *tail = [kernelVersion substringFromIndex:r.location];
+        NSArray *parts = [tail componentsSeparatedByString:@"~"];
+        xnu = parts.firstObject ?: tail;
+    }
+    [self log:@"xnu=%@", xnu];
+
+    // SPTM / TXM presence from environment manager (if available)
+    DOEnvironmentManager *em = [DOEnvironmentManager sharedManager];
+    [self log:@"isArm64e=%d hasSPTM=%d hasPAC=%d isJailbroken=%d",
+        em.isArm64e, em.isSPTM, em.isPACBypassRequired, em.isJailbroken];
+}
+
++ (void)logExploitSelection
+{
+    [self logLine:@"-- EXPLOIT SELECTION --"];
+    DOExploitManager *mgr = [DOExploitManager sharedManager];
+
+    NSArray *types = @[
+        @{@"name": @"KERNEL", @"exploit": [mgr preferredKernelExploit] ?: [NSNull null]},
+        @{@"name": @"PAC",    @"exploit": [mgr preferredPACBypass] ?: [NSNull null]},
+        @{@"name": @"PPL",    @"exploit": [mgr preferredPPLBypass] ?: [NSNull null]},
+    ];
+    for (NSDictionary *entry in types) {
+        id obj = entry[@"exploit"];
+        if ([obj isKindOfClass:[DOExploit class]]) {
+            DOExploit *e = (DOExploit *)obj;
+            [self log:@"%@ selected: %@ (identifier=%@ priority=%lu type=%d)",
+                entry[@"name"], e.displayName, e.identifier,
+                (unsigned long)e.priority, (int)e.type];
+        } else {
+            [self log:@"%@ selected: <NONE>", entry[@"name"]];
+        }
+    }
+
+    [self logLine:@"-- ALL AVAILABLE EXPLOITS --"];
+    for (DOExploit *e in [mgr allExploits]) {
+        [self log:@"name=%@ id=%@ type=%d priority=%lu supported=%d",
+            e.displayName, e.identifier, (int)e.type, (unsigned long)e.priority, e.isSupported];
+    }
+}
+
+

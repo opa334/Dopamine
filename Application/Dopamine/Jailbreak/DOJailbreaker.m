@@ -9,6 +9,7 @@
 #import "DOEnvironmentManager.h"
 #import "DOExploitManager.h"
 #import "DOUIManager.h"
+#import "DOJBDebugLog.h"
 #import "DOPreferenceManager.h"
 #import <sys/stat.h>
 #import <compression.h>
@@ -71,19 +72,25 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
     NSString *kernelPath = [[DOEnvironmentManager sharedManager] accessibleKernelPath];
     if (!kernelPath) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedToFindKernel userInfo:@{NSLocalizedDescriptionKey:@"Failed to find kernelcache. Ensure your device is properly connected to the internet. If it still does not work, try installing Dopamine via TrollStore instead."}];
     NSLog(@"Kernel at %@", kernelPath);
+    [DOJBDebugLog log:@"kernelPath=%@", kernelPath];
 
     NSString *sptmPath = [[DOEnvironmentManager sharedManager] accessibleSPTMPath];
     if (sptmPath) {
         NSLog(@"SPTM at %@", sptmPath);
+        [DOJBDebugLog log:@"sptmPath=%@", sptmPath];
     }
     NSString *txmPath = [[DOEnvironmentManager sharedManager] accessibleTXMPath];
     if (txmPath) {
         NSLog(@"TXM at %@", txmPath);
+        [DOJBDebugLog log:@"txmPath=%@", txmPath];
     }
     
     [[DOUIManager sharedInstance] sendLog:DOLocalizedString(@"Patchfinding") debug:NO];
     
+    [DOJBDebugLog logLine:@"-- XPF PATCHFINDING --"];
+    [DOJBDebugLog log:@"xpf_start kernel=%@ sptm=%@ txm=%@", kernelPath, sptmPath ?: @"<none>", txmPath ?: @"<none>"];
     int r = xpf_start_with_kernel_path(kernelPath.fileSystemRepresentation, sptmPath ? sptmPath.fileSystemRepresentation : NULL, txmPath ? txmPath.fileSystemRepresentation : NULL);
+    [DOJBDebugLog log:@"xpf_start result=%d error=%s", r, xpf_get_error()];
     if (r == 0) {
         char *sets[] = {
             "translation",
@@ -117,6 +124,7 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
         }
 
         _systemInfoXdict = xpf_construct_offset_dictionary((const char **)sets);
+        [DOJBDebugLog log:@"xpf offset dict=%@ error=%s", _systemInfoXdict ? @"OK" : @"NULL", xpf_get_error()];
         if (_systemInfoXdict) {
             xpc_dictionary_set_uint64(_systemInfoXdict, "kernelConstant.staticBase", gXPF.kernelBase);
             if (gXPF.sptm) {
@@ -175,6 +183,10 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
     DOExploit *kernelExploit = [DOExploitManager sharedManager].selectedKernelExploit;
     DOExploit *pacBypass     = [DOExploitManager sharedManager].selectedPACBypass;
     DOExploit *pplBypass     = [DOExploitManager sharedManager].selectedPPLBypass;
+    DOEnvironmentManager *env = [DOEnvironmentManager sharedManager];
+    [DOJBDebugLog logLine:@"-- DO EXPLOITATION --"];
+    [DOJBDebugLog log:@"selected kernel=%@ pac=%@ ppl=%@", kernelExploit.identifier ?: @"<none>", pacBypass.identifier ?: @"<none>", pplBypass.identifier ?: @"<none>"];
+    [DOJBDebugLog log:@"isPACBypassRequired=%d isPPLBypassRequired=%d isSPTM=%d", env.isPACBypassRequired, env.isPPLBypassRequired, env.isSPTM];
 
     if (!kernelExploit) {
         return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedExploitation userInfo:@{NSLocalizedDescriptionKey:@"Kernel exploit is required but we did not find any"}];
@@ -192,8 +204,14 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
     }
     
     [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:DOLocalizedString(@"Exploiting Kernel (%@)"), kernelExploit.name] debug:NO];
-    if ([kernelExploit load] != 0) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLoadingExploit userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"Failed to load kernel exploit: %s", dlerror()]}];
-    if ([kernelExploit run] != 0) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedExploitation userInfo:@{NSLocalizedDescriptionKey:@"Failed to exploit kernel"}];
+    NSDate *t0 = [NSDate date];
+    int kload = [kernelExploit load];
+    [DOJBDebugLog log:@"kernelExploit(%@) load=%d elapsed=%.2fs", kernelExploit.identifier, kload, [[NSDate date] timeIntervalSinceDate:t0]];
+    if (kload != 0) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLoadingExploit userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"Failed to load kernel exploit: %s", dlerror()]}];
+    NSDate *t1 = [NSDate date];
+    int krun = [kernelExploit run];
+    [DOJBDebugLog log:@"kernelExploit(%@) run=%d elapsed=%.2fs", kernelExploit.identifier, krun, [[NSDate date] timeIntervalSinceDate:t1]];
+    if (krun != 0) return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedExploitation userInfo:@{NSLocalizedDescriptionKey:@"Failed to exploit kernel"}];
     
     jbinfo_initialize_boot_constants();
     libjailbreak_translation_init();
@@ -201,8 +219,12 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
     
     if (pacBypass) {
         [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:DOLocalizedString(@"Bypassing PAC (%@)"), pacBypass.name] debug:NO];
-        if ([pacBypass load] != 0) {[kernelExploit cleanup]; return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLoadingExploit userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"Failed to load PAC bypass: %s", dlerror()]}];};
-        if ([pacBypass run] != 0) {[kernelExploit cleanup]; return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedExploitation userInfo:@{NSLocalizedDescriptionKey:@"Failed to bypass PAC"}];}
+        int pcload = [pacBypass load];
+        [DOJBDebugLog log:@"pacBypass(%@) load=%d", pacBypass.identifier, pcload];
+        if (pcload != 0) {[kernelExploit cleanup]; return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLoadingExploit userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"Failed to load PAC bypass: %s", dlerror()]}];};
+        int pcrun = [pacBypass run];
+        [DOJBDebugLog log:@"pacBypass(%@) run=%d", pacBypass.identifier, pcrun];
+        if (pcrun != 0) {[kernelExploit cleanup]; return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedExploitation userInfo:@{NSLocalizedDescriptionKey:@"Failed to bypass PAC"}];}
         // At this point we presume the PAC bypass has given us stable kcall primitives
         gSystemInfo.jailbreakInfo.usesPACBypass = true;
     }
@@ -215,8 +237,12 @@ typedef NS_ENUM(NSInteger, JBErrorCode) {
             [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:DOLocalizedString(@"Bypassing PPL (%@)"), pplBypass.name] debug:NO];
         }
 
-        if ([pplBypass load] != 0) {[pacBypass cleanup]; [kernelExploit cleanup]; return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLoadingExploit userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"Failed to load PPL bypass: %s", dlerror()]}];};
-        if ([pplBypass run] != 0) {[pacBypass cleanup]; [kernelExploit cleanup]; return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedExploitation userInfo:@{NSLocalizedDescriptionKey:@"Failed to bypass PPL"}];}
+        int ppload = [pplBypass load];
+        [DOJBDebugLog log:@"pplBypass(%@) load=%d", pplBypass.identifier, ppload];
+        if (ppload != 0) {[pacBypass cleanup]; [kernelExploit cleanup]; return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedLoadingExploit userInfo:@{NSLocalizedDescriptionKey:[NSString stringWithFormat:@"Failed to load PPL bypass: %s", dlerror()]}];};
+        int pprun = [pplBypass run];
+        [DOJBDebugLog log:@"pplBypass(%@) run=%d", pplBypass.identifier, pprun];
+        if (pprun != 0) {[pacBypass cleanup]; [kernelExploit cleanup]; return [NSError errorWithDomain:JBErrorDomain code:JBErrorCodeFailedExploitation userInfo:@{NSLocalizedDescriptionKey:@"Failed to bypass PPL"}];}
         // At this point we presume the PPL bypass gave us unrestricted phys write primitives
     }
     
@@ -570,7 +596,7 @@ void *boomerang_server(struct boomerang_info *info)
     return nil;
 }
 
-- (void)runWithError:(NSError **)errOut didRemoveJailbreak:(BOOL*)didRemove showLogs:(BOOL *)showLogs
+- (void)runWithErrorInternal:(NSError **)errOut didRemoveJailbreak:(BOOL*)didRemove showLogs:(BOOL *)showLogs
 {
     BOOL removeJailbreakEnabled = [[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"removeJailbreakEnabled" fallback:NO];
     BOOL tweaksEnabled = [[DOPreferenceManager sharedManager] boolPreferenceValueForKey:@"tweakInjectionEnabled" fallback:YES];
@@ -582,6 +608,8 @@ void *boomerang_server(struct boomerang_info *info)
     uname(&systemInfo);
     NSString *startLog = [NSString stringWithFormat:@"Starting Jailbreak (Model: %s, %@, Configuration: {removeJailbreak=%d, tweakInjection=%d, idownload=%d, appJIT=%d})", systemInfo.machine, NSProcessInfo.processInfo.operatingSystemVersionString, removeJailbreakEnabled, tweaksEnabled, idownloadEnabled, appJITEnabled];
     [[DOUIManager sharedInstance] sendLog:startLog debug:YES];
+    [DOJBDebugLog startSession];
+    [DOJBDebugLog log:@"startLog=%@", startLog];
     
     *errOut = [self gatherSystemInformation];
     if (*errOut) return;
@@ -872,6 +900,16 @@ void *boomerang_server(struct boomerang_info *info)
     CFRelease(surface);
     
     printf("preserved port? %d\n", kr);
+}
+
+
+- (void)runWithError:(NSError **)errOut didRemoveJailbreak:(BOOL*)didRemove showLogs:(BOOL *)showLogs
+{
+    [self runWithErrorInternal:errOut didRemoveJailbreak:didRemove showLogs:showLogs];
+    if (errOut && *errOut) {
+        [DOJBDebugLog logError:*errOut atStage:@"runWithError"];
+    }
+    [DOJBDebugLog finalizeSession];
 }
 
 @end
