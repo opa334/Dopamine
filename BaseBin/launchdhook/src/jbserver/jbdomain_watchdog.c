@@ -8,10 +8,14 @@
 static bool watchdog_domain_allowed(audit_token_t clientToken)
 {
 	xpc_object_t entitlementValue = xpc_copy_entitlement_for_token("com.apple.private.iowatchdog.user-access", &clientToken);
-	if (entitlementValue && xpc_get_type(entitlementValue) == XPC_TYPE_BOOL) {
-		return xpc_bool_get_value(entitlementValue);
+	bool allowed = false;
+	if (entitlementValue) {
+		if (xpc_get_type(entitlementValue) == XPC_TYPE_BOOL) {
+			allowed = xpc_bool_get_value(entitlementValue);
+		}
+		xpc_release(entitlementValue);
 	}
-	return false;
+	return allowed;
 }
 
 static int watchdog_intercept_userspace_panic(const char *panicMessage)
