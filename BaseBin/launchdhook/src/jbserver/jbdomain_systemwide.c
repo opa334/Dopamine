@@ -331,6 +331,7 @@ int systemwide_process_checkin(audit_token_t *processToken, char **rootPathOut, 
 				}
 			}
 		}
+		xpc_release(customTrustObj);
 	}
 
 	proc_rele(proc);
@@ -484,7 +485,7 @@ static int systemwide_cs_revalidate(audit_token_t *callerToken)
 static int systemwide_persona_fix(audit_token_t *callerToken, int childPid, uid_t overwriteUid, gid_t overwriteGid)
 {
 	bool hasPersonaMgmtEntitlement = false;
-	xpc_object_t *personaMgmtVal = xpc_copy_entitlement_for_token("com.apple.private.persona-mgmt", callerToken);
+	xpc_object_t personaMgmtVal = xpc_copy_entitlement_for_token("com.apple.private.persona-mgmt", callerToken);
 	if (personaMgmtVal) {
 		if (xpc_get_type(personaMgmtVal) == XPC_TYPE_INT64) {
 			hasPersonaMgmtEntitlement = xpc_int64_get_value(personaMgmtVal) == 1;
@@ -495,6 +496,7 @@ static int systemwide_persona_fix(audit_token_t *callerToken, int childPid, uid_
 		else if (xpc_get_type(personaMgmtVal) == XPC_TYPE_BOOL) {
 			hasPersonaMgmtEntitlement = xpc_bool_get_value(personaMgmtVal);
 		}
+		xpc_release(personaMgmtVal);
 	}
 
 	if (!hasPersonaMgmtEntitlement) return -1;
