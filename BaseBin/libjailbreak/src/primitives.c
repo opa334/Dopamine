@@ -201,7 +201,7 @@ int proc_vwritebuf(uint64_t proc, const void *addr, const void *indata, size_t d
 	if (!pmap) return -1;
 	uint64_t ttep = kread64(pmap + koffsetof(pmap, ttep));
 	if (!ttep) return -1;
-	return proc_vwritebuf(ttep, addr, indata, datalen);
+	return vwritebuf(ttep, addr, indata, datalen);
 }
 
 // Convenience Wrappers
@@ -380,6 +380,7 @@ int kexec(kRegisterState *state)
 {
 	if (gPrimitives.kexec) {
 		gPrimitives.kexec(state);
+		return 0;
 	}
 	return -1;
 }
