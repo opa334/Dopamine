@@ -10,6 +10,7 @@
 #import "DOModalBackAction.h"
 #import "DOGlobalAppearance.h"
 #import "DOThemeManager.h"
+#import "DOUIManager.h"
 
 @interface DONavigationController ()
 
@@ -56,9 +57,9 @@
         [self.backgroundImageView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor constant:100],
     ]];
 
-    self.backAction = [[DOModalBackAction alloc] initWithAction:^{
-        [self popViewControllerAnimated:YES];
-    }];
+    self.backAction = [[DOModalBackAction alloc] initWithFrame:CGRectZero];
+    self.backAction.accessibilityLabel = DOLocalizedString(@"Button_Close");
+    [self.backAction addTarget:self action:@selector(goBack) forControlEvents:UIControlEventTouchUpInside];
     self.backAction.translatesAutoresizingMaskIntoConstraints = NO;
     self.backAction.hidden = YES;
     
@@ -70,6 +71,18 @@
         [self.backAction.topAnchor constraintEqualToAnchor:self.view.topAnchor],
         [self.backAction.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
     ]];
+}
+
+- (void)goBack
+{
+    [self popViewControllerAnimated:YES];
+}
+
+- (BOOL)accessibilityPerformEscape
+{
+    if (self.backAction.hidden || self.presentedViewController || self.transitionCoordinator)
+        return NO;
+    return [self popViewControllerAnimated:YES] != nil;
 }
 
 - (void)setBackgroundDimmed:(BOOL)dimmed
