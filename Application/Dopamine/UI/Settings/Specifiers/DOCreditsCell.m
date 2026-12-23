@@ -12,7 +12,6 @@
 
 @interface DOCreditsCellItem : UICollectionViewCell
 @property (nonatomic, strong) UILabel *label;
-@property (nonatomic, strong) NSURL *url;
 @end
 
 @implementation DOCreditsCellItem
@@ -21,6 +20,9 @@
 {
     if (self = [super initWithFrame:frame])
     {
+        self.isAccessibilityElement = YES;
+        self.accessibilityTraits = UIAccessibilityTraitLink;
+
         self.label = [[UILabel alloc] init];
         self.label.translatesAutoresizingMaskIntoConstraints = NO;
         self.label.font = [UIFont systemFontOfSize:14 weight:UIFontWeightRegular];
@@ -49,37 +51,18 @@
     return self;
 }
 
-- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event
+- (void)setHighlighted:(BOOL)highlighted
 {
-    self.alpha = 0.5;
-}
-
-- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event
-{
-    [UIView animateWithDuration:0.1 animations:^{
-        self.alpha = 1.0;
+    [super setHighlighted:highlighted];
+    [UIView animateWithDuration:highlighted ? 0 : 0.1 animations:^{
+        self.contentView.alpha = highlighted ? 0.5 : 1.0;
     }];
-    if (self.url)
-        [[UIApplication sharedApplication] openURL:self.url options:@{} completionHandler:nil];
-}
-
-- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event
-{
-    [UIView animateWithDuration:0.1 animations:^{
-        self.alpha = 1.0;
-    }];
-}
-
-- (void)setName:(NSString*)name url:(NSURL*)url
-{
-    self.label.text = name;
-    self.url = url;
 }
 
 @end
 
 
-@interface DOCreditsCell ()
+@interface DOCreditsCell () <UICollectionViewDataSource, UICollectionViewDelegateFlowLayout>
 @property (nonatomic, strong) NSArray<NSDictionary*> *names;
 @property (nonatomic, strong) UICollectionView *collectionView;
 @end
@@ -129,11 +112,18 @@
 - (UICollectionViewCell *)collectionView:(UICollectionView *)collectionView cellForItemAtIndexPath:(NSIndexPath *)indexPath
 {
     DOCreditsCellItem *cell = [collectionView dequeueReusableCellWithReuseIdentifier:@"item" forIndexPath:indexPath];
-    NSDictionary *name = self.names[indexPath.row];
-    [cell setName:name[@"name"] url:[NSURL URLWithString:name[@"link"]]];
+    cell.label.text = self.names[indexPath.item][@"name"];
+    cell.accessibilityLabel = cell.label.text;
     return cell;
 }
 
+- (void)collectionView:(UICollectionView *)collectionView didSelectItemAtIndexPath:(NSIndexPath *)indexPath
+{
+    [collectionView deselectItemAtIndexPath:indexPath animated:NO];
+    NSURL *url = [NSURL URLWithString:self.names[indexPath.item][@"link"]];
+    if (url)
+        [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
+}
 
 - (CGSize)collectionView:(UICollectionView *)collectionView layout:(UICollectionViewLayout *)collectionViewLayout sizeForItemAtIndexPath:(NSIndexPath *)indexPath
 {
