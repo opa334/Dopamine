@@ -1,4 +1,4 @@
-"Credits_Made_By" = "Made by by opa334, évelyne";
+"Credits_Made_By" = "از opa334، اور ElleKit از évelyne";
 
 // Log
 "Status_Title_Jailbreaking" = "جیل بریکنگ";
@@ -13,7 +13,7 @@
 "Menu_Settings_Title" = "ترتیبات";
 "Menu_Restart_SpringBoard_Title" = "اسپرنگ بورڈ کو دوبارہ شروع کریں";
 "Menu_Reboot_Userspace_Title" = "یوزر اسپیس کو ریبوٹ کریں";
-"Menu_Credits_Title" = "کے بارے میں";
+"Menu_Credits_Title" = "کریڈٹس";
 
 // Updating
 "Button_Update" = "اپ ڈیٹ";
@@ -99,7 +99,7 @@
 // Credits
 "Credits_Button_Discord" = "Discord";
 "Credits_Button_License" = "لائسنس";
-"Credits_Button_Source_Code" = "خصوصی شکریہ";
+"Credits_Button_Source_Code" = "سورس کوڈ";
 
 // Logs
 "Initializing Environment" = "Initializing Environment";
