@@ -34,7 +34,7 @@
             [self.label.centerYAnchor constraintEqualToAnchor:self.contentView.centerYAnchor],
         ]];
 
-        UIImage *chevronImage = [UIImage systemImageNamed:@"chevron.right"];
+        UIImage *chevronImage = [UIImage systemImageNamed:@"chevron.forward"];
         chevronImage = [chevronImage imageWithConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:14 weight:UIImageSymbolWeightRegular]];
         UIImageView *chevronView = [[UIImageView alloc] initWithImage:chevronImage];
         chevronView.translatesAutoresizingMaskIntoConstraints = NO;
