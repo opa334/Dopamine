@@ -9,12 +9,9 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface DOModalBackAction : UIView
+@interface DOModalBackAction : UIButton
 
-@property (nonatomic) void (^action)(void);
 @property (nonatomic) CGRect ignoreFrame;
-
--(id)initWithAction:(void (^)(void))action;
 
 @end
 
