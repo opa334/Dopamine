@@ -14,7 +14,7 @@
 
 @property (nonatomic, strong) UITextView *license;
 @property (nonatomic, strong) UIScrollView *scrollView;
-@property (nonatomic, assign) int selectedLicense;
+@property (nonatomic, weak) UIButton *selectedLicenseButton;
 
 @property (nonatomic, strong) UIImpactFeedbackGenerator *impactGenerator;
 
@@ -50,8 +50,6 @@
         [self.scrollView.heightAnchor constraintEqualToConstant:30]
     ]];
 
-    [self setupLicenseButtons];
-    
     self.license = [[UITextView alloc] init];
     self.license.translatesAutoresizingMaskIntoConstraints = NO;
 
@@ -68,8 +66,8 @@
     self.license.font = [UIFont systemFontOfSize:14];
     self.license.textColor = [UIColor whiteColor];
     self.license.backgroundColor = [UIColor clearColor];
-    self.selectedLicense = 0;
 
+    [self setupLicenseButtons];
     self.impactGenerator = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
 }
 
@@ -146,6 +144,7 @@
 - (void)setupLicenseButtons
 {
     NSArray *licenses = [DOLicenseViewController licenses];
+    __weak typeof(self) weakSelf = self;
 
     NSLayoutAnchor *lastAnchor = self.scrollView.leadingAnchor;
     for (NSDictionary *license in licenses)
@@ -158,7 +157,13 @@
         button.layer.cornerRadius = 8;
         button.layer.cornerCurve = kCACornerCurveContinuous;
         button.translatesAutoresizingMaskIntoConstraints = NO;
-        [button addTarget:self action:@selector(licenseButtonTapped:) forControlEvents:UIControlEventTouchUpInside];
+        button.alpha = 0.2;
+
+        NSString *file = license[@"file"];
+        [button addAction:[UIAction actionWithHandler:^(UIAction *action) {
+            [weakSelf showLicense:file forButton:action.sender];
+            [weakSelf.impactGenerator impactOccurred];
+        }] forControlEvents:UIControlEventTouchUpInside];
 
         [self.scrollView addSubview:button];
 
@@ -166,7 +171,9 @@
         CGSize textSize = [buttonTitle sizeWithAttributes:@{NSFontAttributeName: button.titleLabel.font}];
         CGFloat buttonWidth = textSize.width + 20;
         
-        BOOL isFirst = self.scrollView.leadingAnchor == lastAnchor;
+        BOOL isFirst = !self.selectedLicenseButton;
+        if (isFirst)
+            [self showLicense:file forButton:button];
 
         [NSLayoutConstraint activateConstraints: @[
             [button.centerYAnchor constraintEqualToAnchor:self.scrollView.centerYAnchor],
@@ -181,22 +188,14 @@
     [lastAnchor constraintEqualToAnchor:self.scrollView.trailingAnchor constant:-25].active = YES;
 }
 
-- (void)licenseButtonTapped:(UIButton *)sender
+- (void)showLicense:(NSString *)file forButton:(UIButton *)button
 {
-    NSInteger index = [self.scrollView.subviews indexOfObject:sender];
-    self.selectedLicense = (int)index;
-    [self.impactGenerator impactOccurred];
-}
+    self.selectedLicenseButton.alpha = 0.2;
+    self.selectedLicenseButton = button;
+    button.alpha = 1.0;
 
-
-- (void)setSelectedLicense:(int)selectedLicense
-{
-    _selectedLicense = selectedLicense;
-    self.license.text = [NSString stringWithContentsOfFile:[[NSBundle mainBundle] pathForResource:[DOLicenseViewController licenses][_selectedLicense][@"file"] ofType:@"md"] encoding:NSUTF8StringEncoding error:nil];
-    [self.scrollView.subviews enumerateObjectsUsingBlock:^(UIView *view, NSUInteger idx, BOOL *stop) {
-        [view setAlpha:0.2];
-    }];
-    [[self.scrollView.subviews objectAtIndex:_selectedLicense] setAlpha:1.0];
+    NSString *path = [[NSBundle mainBundle] pathForResource:file ofType:@"md"];
+    self.license.text = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil];
 }
 
 - (void)dismiss
