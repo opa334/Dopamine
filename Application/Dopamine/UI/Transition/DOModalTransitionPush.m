@@ -6,6 +6,7 @@
 //
 
 #import "DOModalTransitionPush.h"
+#import "DOGlobalAppearance.h"
 
 @interface DOModalTransitionPush ()
 
@@ -37,8 +38,9 @@
     [[transitionContext containerView] addSubview:toViewController.view];
 
     screen_width *= _forwards ? 1 : -1;
+    if ([DOGlobalAppearance isRTL])
+        screen_width = -screen_width;
 
-    
     toViewController.view.transform = CGAffineTransformTranslate(CGAffineTransformIdentity, screen_width, 0);
     fromViewController.view.transform = CGAffineTransformIdentity;
     
