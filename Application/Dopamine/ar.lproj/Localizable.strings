@@ -1,8 +1,8 @@
-"Credits_Made_By" = "صنع بواسطة opa334 و évelyne";
+"Credits_Made_By" = "من opa334، حزمة ElleKit من évelyne";
 
 // Log
 "Status_Title_Jailbreaking" = "جارِ تفعيل الجيلبريك";
-"Log_Error" = "فشل";
+"Log_Error" = "خطأ";
 
 // Jailbreak Button
 "Button_Jailbreak_Title" = "جيلبريك";
@@ -13,7 +13,7 @@
 "Menu_Settings_Title" = "الإعدادات";
 "Menu_Restart_SpringBoard_Title" = "إعادة تشغيل واجهة النظام";
 "Menu_Reboot_Userspace_Title" = "إعادة تشغيل Userspace";
-"Menu_Credits_Title" = "الاعتمادات";
+"Menu_Credits_Title" = "الشكر والتقدير";
 
 // Updating
 "Button_Update" = "تحديث";
@@ -30,18 +30,20 @@
 
 // Removed Jailbreak Alert
 "Removed_Jailbreak_Alert_Title" = "إزالة الجيلبريك";
-"Removed_Jailbreak_Alert_Message" = "تم إزالة الجيلبريك بنجاح. يوصى بإعادة تشغيل الجهاز.";
+"Removed_Jailbreak_Alert_Message" = "تم إزالة الجيلبريك بنجاح. يفضل إعادة تشغيل الجهاز.";
 "Button_Close" = "إغلاق";
 
 // Error View
 "Button_Share" = "مشاركة";
 "Button_Reboot" = "إبلاغ";
 
-// Settings Toggles
+// Settings Options
 "Settings_Tweak_Injection" = "تشغيل الأدوات";
-"Settings_iDownload" = "iDownload (محطة المطور)";
+"Settings_iDownload" = "iDownload (واجهة أوامر المطور)";
 "Settings_Verbose_Logs" = "السجلات المطولة";
-/*Settings_Apps_JIT*/
+"Settings_Apps_JIT" = "السماح بـ JIT في التطبيقات";
+"Settings_Allow_Old_arm64e_ABI_Libraries" = "السماح بمكتبات arme64 القديمة";
+"Settings_Jetsam_Multiplier" = "مضاعِف Jetsam";
 
 // Settings Buttons
 "Button_Remove_Jailbreak" = "إزالة الجيلبريك";
@@ -49,29 +51,34 @@
 "Button_Unhide_Jailbreak" = "عدم إخفاء الجيلبريك";
 "Button_Refresh_Jailbreak_Apps" = "تحديث تطبيقات الجيلبريك";
 "Button_Reinstall_Package_Managers" = "إعادة تثبيت مديري الحزم";
-/*Button_Change_Mobile_Password*/
+"Button_Change_Mobile_Password" = "تغيير \"mobile\" Password";
 
 // Settings Hints
 "Hint_Hide_Jailbreak" = "\"إخفاء الجيلبريك\" يقوم بإزالة الملفات المتعلقة بالجيلبريك مؤقتًا حتى تفعيل الجيلبريك القادم.";
-/*Hint_Hide_Jailbreak_Jailbroken*/
+"Hint_Hide_Jailbreak_Jailbroken" = "\"إخفاء الجيلبريك\" يمكن استخدامه لتعطيل الجيلبريك مؤقتًا لتجاوز بعض طرق كشف الجيلبريك. هذا الخيار ليس فعالًا بشكل كامل ولا يقوم بتجاوز الكشف دائمًا، ولكنه يجعل الجهاز في بيئة مشابهة جدًا للوضع الذي كان فيه بعد إعادة التشغيل وقبل تفعيل الجيلبريك. هو أيضًا ليس بديلًا مناسبًا أو مشابهًا لـ RootHide. لا يتم تقديم أي دعم فني لهذا الخيار لأنه يسبب المشاكل أحيانًا، وبالتالي فإن استخدامه يكون على مسؤوليتك الخاصة.";
 "Section_Jailbreak_Settings" = "إعدادات الجيلبريك";
 "Section_Actions" = "الإجراءات";
 "Section_Customization" = "التخصيص";
 "Section_Exploits" = "الثغرات";
+"Section_Boot_Logo" = "شعار الإقلاع";
+"Jetsam_Description" = "إن Jetsam هي ميزة في النظام تقوم تلقائيًا بإنهاء أي عملية تتجاوز حدًا معينًا من استخدام الذاكرة. عندما تكون هناك الكثير من الأدوات مثبتة، قد يتم تجاوز هذا الحد مباشرةً عند بدء التشغيل، مما يتسبب في حلقة لا نهائية من التعطل. يمكنك من هذا الخيار تحديد مضاعِف سيتم ضرب حد الذاكرة فيه لجميع عمليات بدء التشغيل. قم بزيادة هذا الحد عندما تواجه مشكلات تعطل أثناء بدء التشغيل أو عندما تجد سلوكًا غريبًا في أداء النظام بعد تثبيت عدد كبير من الأدوات. حتى لا يؤثر هذا الخيار سلبًا على استخدام النظام بأكمله، يفضل تحديد أقل حد تجد عنده أن الأداء استقر لديك.";
+"Enabled" = "تفعيل";
+"Custom_Boot_Logo" = "شعار إقلاع مخصص";
+"Select_Image" = "اختيار صورة";
 
 // Settings Alerts
-"Alert_Tweak_Injection_Toggled_Title" = "يتطلب إعادة تشغيل userspace";
+"Alert_Tweak_Injection_Toggled_Title" = "يجب إعادة تشغيل userspace";
 "Alert_Tweak_Injection_Toggled_Body" = "إعادة تشغيل userspace ضرورية لتطبيق التغييرات. هل تريد فعلها الآن؟";
 "Alert_Tweak_Injection_Toggled_Reboot_Now" = "إعادة التشغيل الآن";
 "Alert_Tweak_Injection_Toggled_Reboot_Later" = "إعادة التشغيل لاحقًا";
 "Alert_Remove_Jailbreak_Title" = "إزالة الجيلبريك";
 "Alert_Remove_Jailbreak_Pressed_Body" = "ستؤدي إزالة الجيلبريك إلى حذف جميع الملفات المتعلقة به، ولكن سيتم الاحتفاظ بجميع التطبيقات والملفات والبيانات العادية. هل أنت متأكد من أنك تريد الاستمرار؟ لا يمكنك التراجع عن هذا الإجراء.";
-"Alert_Remove_Jailbreak_Enabled_Body" = "إن تفعيل \"إزالة الجيلبريك\" سيؤدي إلى إزالة كل الملفات المتعلقة بالجيلبريك عند التفعيل القادم للجيلبريك، ولكن سيتم الاحتفاظ بكل التطبيقات العادية والملفات والبيانات. هل أنت متأكد من أنك تريد الاستمرار؟ لا يمكن التراجع عن هذا الإجراء.";
-/*Alert_Change_Mobile_Password_Body*/
-/*Password_Placeholder*/
-/*Repeat_Password_Placeholder*/
-/*Password_Auth_Required*/
-/*Button_Change*/
+"Alert_Remove_Jailbreak_Enabled_Body" = "تفعيل \"إزالة الجيلبريك\" سيؤدي إلى إزالة كل الملفات المتعلقة بالجيلبريك عند التفعيل القادم للجيلبريك، ولكن سيتم الاحتفاظ بكل التطبيقات العادية والملفات والبيانات. هل أنت متأكد من أنك تريد الاستمرار؟ لا يمكن التراجع عن هذا الإجراء.";
+"Alert_Change_Mobile_Password_Body" = "قم بتعيين كلمة مرور مستخدم\"mobile\" على جهازك، يمكن استخدام هذا للوصول إلى الجذر أيضًا باستخدام sudo. إذا كنت ترغب في تعيين كلمة مرور الجذر، يمكنك فعلها من باستخدام وحدة طرفية عبر الأمر\"sudo passwd root\"";
+"Password_Placeholder" = "كلمة المرور";
+"Repeat_Password_Placeholder" = "أعد كتابة كلمة المرور";
+"Password_Auth_Required" = "تجب المصادقة لتغيير كلمة مرور mobile خاصتك.";
+"Button_Change" = "تغيير";
 "Button_Cancel" = "إلغاء";
 "Button_Continue" = "استمرار";
 
@@ -82,19 +89,19 @@
 
 // Settings Lists
 "Theme" = "السمة";
-"Kernel Exploit" = "ثغرة الـ Kernel";
+"Kernel Exploit" = "ثغرة العتاد";
 "PPL Bypass" = "تجاوز PPL";
 "SPTM Bypass" = "تجاوز SPTM";
 "PAC Bypass" = "تجاوز PAC";
-/*None*/
-/*Recommended*/
+"None" = "لا شيء";
+"Recommended" = "موصى به";
 
 // DarkSword Workaround
-/*Respring_Required*/
-/*Respring_Required_Message*/
-/*Respring_Required_Notice_A8*/
-/*Apply_Workaround*/
-/*Respring_Cancel*/
+"Respring_Required" = "يجب إعادة التشغيل السريع";
+"Respring_Required_Message" = "لاستخدام ثغرة العتاد المحددة، يجب إنشاء تعيين ذاكرة متجاورة، وهو شيء لا يمكن فعله هذا الجهاز إلا بواسطة حل بديل خاص يتطلب إعادة التشغيل السريع. بعد إتمام إعادة التشغيل السريع، أعد فتح تطبيق دوبامين واضغط على\"جيلبريك\" مرةً أخرى.";
+"Respring_Required_Notice_A8" = "قد لا يعمل الحل البديل على جهازك من أول مرة، وربما تحتاج لتطبيقه عدة مرات إلى أن يختفي هذا التنبيه.";
+"Apply_Workaround" = "تطبيق الحل البديل";
+"Respring_Cancel" = "إلغاء";
 
 // Credits
 "Credits_Button_Discord" = "Discord";
@@ -102,24 +109,23 @@
 "Credits_Button_Source_Code" = "شفرة المصدر";
 
 // Logs
-"Initializing Environment" = "تحسين بيئة الجيلبريك";
-/*Initializing Protection*/
+"Initializing Environment" = "تهيئة بيئة الجيلبريك";
+"Initializing Protection" = "تهيئة الحماية";
 "Loading BaseBin TrustCache" = "تحميل BaseBin TrustCache";
 "Applying Bind Mount" = "تطبيق Bind Mount";
-/*Rebuilding Icon Cache*/
+"Rebuilding Icon Cache" = "إعادة بناء ذاكرة الأيقونات العشوائية";
 "Removing Jailbreak" = "إزالة الجيلبريك";
 "Elevating Privileges" = "رفع الامتيازات";
 "Cleaning Up Exploits" = "تحسين أداء الثغرات";
 "Building Phys R/W Primitive" = "بناء فيزيائية ق/ك المبدئية";
 "Rebooting Userspace" = "إعادة تشغيل Userspace";
 "Patchfinding" = "العثور على التصحيح";
-"Exploiting Kernel (%@)" = "ثغرة الـ Kernel (%@)";
+"Exploiting Kernel (%@)" = "استغلال ثغرة العتاد (%@)";
 "Bypassing PAC (%@)" = "تجاوز PAC (%@)";
 "Bypassing PPL (%@)" = "تجاوز PPL (%@)";
 "Bypassing SPTM (%@)" = "تجاوز SPTM (%@)";
 
 // Package Manager selection
-"Status_Title_Select_Package_Managers" = "اختر مدير الحزمة";
+"Status_Title_Select_Package_Managers" = "اختر مدير الحزم";
 "Select_Package_Managers_Install_Message" = "إذا كنت محتارًا في الاختيار، فاختر Sileo";
 "Continue" = "استمرار";
-
