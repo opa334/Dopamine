@@ -45,11 +45,18 @@
         [header.heightAnchor constraintEqualToConstant:70]
     ]];
     
-    __block DOActionMenuButton *shareButton;
+    NSArray<NSString *> *record = [DOUIManager sharedInstance].logRecord;
+    __weak typeof(self) weakSelf = self;
     UIAction *shareAction = [UIAction actionWithTitle:DOLocalizedString(@"Button_Share") image:[UIImage systemImageNamed:@"square.and.arrow.up" withConfiguration:[DOGlobalAppearance smallIconImageConfiguration]] identifier:@"share" handler:^(__kindof UIAction * _Nonnull action) {
-        [[DOUIManager sharedInstance] shareLogRecordFromView:shareButton];
+        UIView *sender = action.sender;
+        NSString *log = [record componentsJoinedByString:@"\n"];
+        UIActivityViewController *controller = [[UIActivityViewController alloc] initWithActivityItems:@[log] applicationActivities:nil];
+        controller.popoverPresentationController.sourceView = sender;
+        controller.popoverPresentationController.sourceRect = sender.bounds;
+        [weakSelf presentViewController:controller animated:YES completion:nil];
     }];
-    shareButton = [DOActionMenuButton buttonWithAction:shareAction chevron:NO];
+    DOActionMenuButton *shareButton = [DOActionMenuButton buttonWithAction:shareAction chevron:NO];
+    shareButton.enabled = record.count > 0;
     
     shareButton.translatesAutoresizingMaskIntoConstraints = NO;
     [self.view addSubview:shareButton];
@@ -77,7 +84,7 @@
         [_logView.bottomAnchor constraintEqualToAnchor:shareButton.topAnchor constant:-10]
     ]];
 
-    NSArray *reverseLog = [[[DOUIManager sharedInstance] logRecord] reverseObjectEnumerator].allObjects;
+    NSArray *reverseLog = record.reverseObjectEnumerator.allObjects;
     _logView.text = [reverseLog componentsJoinedByString:@"\n"];
     _logView.editable = NO;
     _logView.font = [UIFont systemFontOfSize:14];
@@ -88,6 +95,9 @@
 - (void)viewWillDisappear:(BOOL)animated
 {
     [super viewWillDisappear:animated];
+    if (!self.isMovingFromParentViewController && !self.isBeingDismissed)
+        return;
+
     [[UIApplication sharedApplication] performSelector:@selector(suspend)];
     [NSThread sleepForTimeInterval:0.3];
     exit(0);

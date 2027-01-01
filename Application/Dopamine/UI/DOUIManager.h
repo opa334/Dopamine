@@ -12,16 +12,20 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+@class DOLogCapture;
+
 @interface DOUIManager : NSObject
 {
     DOPreferenceManager *_preferenceManager;
     NSDictionary *_fallbackLocalizations;
     NSLock *_logLock;
+    NSMutableArray<NSString *> *_logRecord;
+    DOLogCapture *_logCapture;
 }
 
 @property (nonatomic, readonly) NSString *bootlogoPath;
-@property (nonatomic, retain) NSObject<DOLogViewProtocol> *logView;
-@property (atomic, retain) NSMutableArray<NSString*> *logRecord;
+@property (atomic, retain) NSObject<DOLogViewProtocol> *logView;
+@property (nonatomic, readonly) NSArray<NSString *> *logRecord;
 
 + (instancetype)sharedInstance;
 
@@ -30,7 +34,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)sendLog:(NSString*)log debug:(BOOL)debug;
 - (void)completeJailbreak;
 - (void)startLogCapture;
-- (void)shareLogRecordFromView:(UIView *)sourceView;
+- (void)finishLogCapture:(dispatch_block_t)completion;
 - (BOOL)isUpdateAvailable;
 - (BOOL)environmentUpdateAvailable;
 - (NSArray *)getLatestReleases;

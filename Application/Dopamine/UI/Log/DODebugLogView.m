@@ -7,7 +7,9 @@
 
 #import "DODebugLogView.h"
 
-@implementation DODebugLogView
+@implementation DODebugLogView {
+    NSMutableString *_pendingLog;
+}
 
 -(id)init
 {
@@ -17,7 +19,6 @@
         self.textView.translatesAutoresizingMaskIntoConstraints = NO;
         self.textView.backgroundColor = [UIColor clearColor];
         self.textView.textColor = [UIColor whiteColor];
-        self.textView.font = [UIFont systemFontOfSize:14];
         self.textView.editable = NO;
         self.textView.scrollEnabled = YES;
         self.textView.textContainerInset = UIEdgeInsetsMake(0, 15, 15, 15);
@@ -39,17 +40,38 @@
 
 -(void)showLog:(NSString *)log
 {
-    if (![NSThread isMainThread]) {
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self showLog:log];
-        });
-        return;
+    @synchronized (self) {
+        if (_pendingLog) {
+            [_pendingLog appendFormat:@"> %@\n", log];
+            return;
+        }
+        _pendingLog = [NSMutableString stringWithFormat:@"> %@\n", log];
     }
 
-    self.textView.text = [self.textView.text stringByAppendingString:[NSString stringWithFormat:@"> %@\n", log]];
-    [UIView performWithoutAnimation:^{
-        [self.textView scrollRangeToVisible:NSMakeRange(self.textView.text.length, 0)];
-    }];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self flushLog];
+    });
+}
+
+-(void)flushLog
+{
+    NSString *batch;
+    @synchronized (self) {
+        batch = _pendingLog;
+        _pendingLog = nil;
+    }
+
+    UITextView *view = self.textView;
+    CGFloat bottom = view.contentSize.height + view.adjustedContentInset.bottom;
+    BOOL atBottom = view.contentOffset.y + view.bounds.size.height >= bottom - view.font.lineHeight;
+    BOOL follow = atBottom && !view.tracking && !view.decelerating && !view.selectedRange.length;
+    NSDictionary *attributes = @{NSFontAttributeName: view.font, NSForegroundColorAttributeName: view.textColor};
+    [view.textStorage appendAttributedString:[[NSAttributedString alloc] initWithString:batch attributes:attributes]];
+    if (follow) {
+        [UIView performWithoutAnimation:^{
+            [view scrollRangeToVisible:NSMakeRange(view.textStorage.length, 0)];
+        }];
+    }
 }
 
 -(void)didComplete
