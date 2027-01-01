@@ -25,6 +25,8 @@
 		042479B02B66916B0082581B /* DOLoadingIndicator.m in Sources */ = {isa = PBXBuildFile; fileRef = 0424798E2B66916B0082581B /* DOLoadingIndicator.m */; };
 		042479B12B66916B0082581B /* DODoubleHelixIndicator.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479902B66916B0082581B /* DODoubleHelixIndicator.m */; };
 		042479B22B66916B0082581B /* DOLyricsLogView.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479942B66916B0082581B /* DOLyricsLogView.m */; };
+		C2F63220A4884246BF9FD64A /* DOLogCapture.m in Sources */ = {isa = PBXBuildFile; fileRef = 5C4661655A3846B19FC18C38 /* DOLogCapture.m */; };
+		C4BF775A595C417D81EAB483 /* DOLogPipe.c in Sources */ = {isa = PBXBuildFile; fileRef = 0DC88C8D633741EDAC429E2A /* DOLogPipe.c */; };
 		042479B32B66916B0082581B /* DODebugLogView.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479952B66916B0082581B /* DODebugLogView.m */; };
 		042479B42B66916B0082581B /* DOProgressiveBlurView.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479962B66916B0082581B /* DOProgressiveBlurView.m */; };
 		042479B52B66916B0082581B /* DOLyricsLogItemView.m in Sources */ = {isa = PBXBuildFile; fileRef = 042479972B66916B0082581B /* DOLyricsLogItemView.m */; };
@@ -426,6 +428,10 @@
 		042479922B66916B0082581B /* DODebugLogView.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DODebugLogView.h; sourceTree = "<group>"; };
 		042479932B66916B0082581B /* DOLogViewProtocol.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = DOLogViewProtocol.h; sourceTree = "<group>"; };
 		042479942B66916B0082581B /* DOLyricsLogView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DOLyricsLogView.m; sourceTree = "<group>"; };
+		5C4661655A3846B19FC18C38 /* DOLogCapture.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = DOLogCapture.m; sourceTree = "<group>"; };
+		B700A7185C2246E9A27829CA /* DOLogCapture.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DOLogCapture.h; sourceTree = "<group>"; };
+		0DC88C8D633741EDAC429E2A /* DOLogPipe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = DOLogPipe.c; sourceTree = "<group>"; };
+		5E3498C58E1A4B1298580ABB /* DOLogPipe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = DOLogPipe.h; sourceTree = "<group>"; };
 		042479952B66916B0082581B /* DODebugLogView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DODebugLogView.m; sourceTree = "<group>"; };
 		042479962B66916B0082581B /* DOProgressiveBlurView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DOProgressiveBlurView.m; sourceTree = "<group>"; };
 		042479972B66916B0082581B /* DOLyricsLogItemView.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = DOLyricsLogItemView.m; sourceTree = "<group>"; };
@@ -930,6 +936,10 @@
 				042479972B66916B0082581B /* DOLyricsLogItemView.m */,
 				042479912B66916B0082581B /* DOProgressiveBlurView.h */,
 				042479962B66916B0082581B /* DOProgressiveBlurView.m */,
+				5C4661655A3846B19FC18C38 /* DOLogCapture.m */,
+				B700A7185C2246E9A27829CA /* DOLogCapture.h */,
+				0DC88C8D633741EDAC429E2A /* DOLogPipe.c */,
+				5E3498C58E1A4B1298580ABB /* DOLogPipe.h */,
 				042479952B66916B0082581B /* DODebugLogView.m */,
 				042479922B66916B0082581B /* DODebugLogView.h */,
 				042479932B66916B0082581B /* DOLogViewProtocol.h */,
@@ -2276,6 +2286,8 @@
 				042479A62B66916B0082581B /* DOHeaderCell.m in Sources */,
 				8C6599DD2C555A71000FF57F /* DOPSJetsamListItemsController.h in Sources */,
 				042479A22B66916B0082581B /* DOCreditsViewController.m in Sources */,
+				C2F63220A4884246BF9FD64A /* DOLogCapture.m in Sources */,
+				C4BF775A595C417D81EAB483 /* DOLogPipe.c in Sources */,
 				042479B32B66916B0082581B /* DODebugLogView.m in Sources */,
 				042479AF2B66916B0082581B /* DONavigationController.m in Sources */,
 				04C246AE2B74ACA200E17924 /* DOAppSwitch.m in Sources */,

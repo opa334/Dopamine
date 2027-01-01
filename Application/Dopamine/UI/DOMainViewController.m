@@ -243,7 +243,7 @@
         BOOL didRemove = NO;
         BOOL showLogs = YES;
         [jailbreaker runWithError:&error didRemoveJailbreak:&didRemove showLogs:&showLogs];
-        dispatch_async(dispatch_get_main_queue(), ^{
+        [[DOUIManager sharedInstance] finishLogCapture:^{
             if (error && showLogs) {
                 [[DOUIManager sharedInstance] sendLog:[NSString stringWithFormat:@"Jailbreak failed with error: %@", error] debug:NO];
                 [self.navigationController pushViewController:[[DOLogCrashViewController alloc] initWithTitle:[error localizedDescription]] animated:YES];
@@ -272,7 +272,7 @@
                     [jailbreaker finalize];
                 }];
             }
-        });
+        }];
         [self.jailbreakBtn unlockMutex];
     });
 }
